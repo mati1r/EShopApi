@@ -1,10 +1,11 @@
-using Microsoft.OpenApi.Models;
-using System.Threading.RateLimiting;
 using System.Security.Claims;
+using System.Threading.RateLimiting;
+using Application.Dependency;
 using Application.JWT;
 using Application.Middlewares;
-using Application.Dependency;
 using Application.ProgramConfiguration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,6 +15,7 @@ builder.Services.AddSwaggerGen(static swagger =>
 {
     swagger.SwaggerDoc("admin", new OpenApiInfo { Title = "Admin API", Version = "v1" });
     swagger.SwaggerDoc("user", new OpenApiInfo { Title = "User API", Version = "v1" });
+    swagger.SwaggerDoc("payment", new OpenApiInfo { Title = "Payment API", Version = "v1" });
 
     swagger.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
@@ -52,6 +54,8 @@ builder.Services.AddCoreServices();
 builder.Services.AddAdminServices();
 builder.Services.AddAnonymusServices();
 builder.Services.AddUserServices();
+builder.Services.AddInfrastructureServices();
+builder.Services.AddHttpClients(builder.Configuration);
 builder.Services.AddConfigurations(builder.Configuration);
 
 builder.Services.AddCustomJwtBearer(builder.Configuration);
@@ -81,6 +85,7 @@ if (app.Environment.IsDevelopment())
     {
         c.SwaggerEndpoint("/swagger/admin/swagger.json", "Admin API v1");
         c.SwaggerEndpoint("/swagger/user/swagger.json", "User API v1");
+        c.SwaggerEndpoint("/swagger/payment/swagger.json", "Payment API v1");
     });
 }
 

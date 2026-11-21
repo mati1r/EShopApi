@@ -1,6 +1,6 @@
 ﻿using Core.DTO.Core;
 
-namespace Application.DTO.Anonymus;
+namespace Application.DTO.Anonymus.Product;
 
 public class ProductGetList
 {

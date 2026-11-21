@@ -1,4 +1,4 @@
-﻿using Application.DTO.Anonymus;
+﻿using Application.DTO.Anonymus.Product;
 using Core.IServices.Anonymus;
 using Core.SpecificationTypes.Core;
 using Microsoft.AspNetCore.Mvc;

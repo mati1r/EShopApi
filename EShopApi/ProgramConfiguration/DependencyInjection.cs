@@ -1,10 +1,12 @@
 ﻿using Core;
 using Core.IServices;
 using Core.IServices.Anonymus;
+using Core.IServices.Infrastructure.ExternalApi.Payment;
 using Core.IServices.User;
 using Core.Services.Anonymus;
 using Core.Services.UserServices;
 using Infrastracture.Data;
+using Infrastracture.ExternalApi.Payment;
 
 namespace Application.ProgramConfiguration;
 
@@ -37,6 +39,8 @@ public static class DependencyInjection
     public static IServiceCollection AddAnonymusServices(this IServiceCollection services)
     {
         services.AddScoped<IProductService, ProductService>();
+        services.AddScoped<IPaymentService, PaymentService>();
+        services.AddScoped<IOrderService, OrderService>();
 
         return services;
     }
@@ -45,6 +49,13 @@ public static class DependencyInjection
     {
         services.AddScoped<IHistoryService, HistoryService>();
         services.AddScoped<IProfileService, ProfileService>();
+
+        return services;
+    }
+
+    public static IServiceCollection AddInfrastructureServices(this IServiceCollection services)
+    {
+        services.AddScoped<IPaymentMocService, PaymentMocApi>();
 
         return services;
     }

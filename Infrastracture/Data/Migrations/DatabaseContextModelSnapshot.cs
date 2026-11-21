@@ -136,6 +136,31 @@ namespace ApiTemplate.Migrations
                     b.ToTable("History");
                 });
 
+            modelBuilder.Entity("Core.Models.EShop.PaymentOperation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ExternalOperationId")
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("HistoryId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<double>("Value")
+                        .HasColumnType("double");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PaymentOperations");
+                });
+
             modelBuilder.Entity("Core.Models.EShop.PaymentType", b =>
                 {
                     b.Property<int>("Id")

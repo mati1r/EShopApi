@@ -20,6 +20,7 @@ namespace Infrastracture.Data
         public DbSet<PaymentType> PaymentTypes { get; set; }
         public DbSet<ProductDescriptions> ProductDescriptions { get; set; }
         public DbSet<ProductPrice> ProductPrice { get; set; }
+        public DbSet<PaymentOperation> PaymentOperations { get; set; }
 
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)

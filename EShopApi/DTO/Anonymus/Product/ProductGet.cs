@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace Application.DTO.Anonymus;
+namespace Application.DTO.Anonymus.Product;
 
 public class ProductGet
 {
