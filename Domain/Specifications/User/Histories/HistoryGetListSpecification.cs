@@ -2,6 +2,7 @@
 using Ardalis.Specification;
 using Core.DTO.Core;
 using Core.Enums.Common;
+using Core.Enums.Payment;
 using Core.Models.EShop;
 using Core.SpecificationTypes.User.Histories;
 
@@ -26,7 +27,8 @@ public class HistoryGetListSpecification : Specification<History, HistoryGetList
                 CreatedAt = h.CreatedAt,
                 SumPrice = h.SumPrice,
                 PaymentTypeName = h.PaymentType.Name,
-                ProductNames = h.ProductRefHistories.Select(prh => prh.Product.Name).ToList()
+                ProductNames = h.ProductRefHistories.Select(prh => prh.Product.Name).ToList(),
+                PaymentStatus = h.PaymentOperations.OrderByDescending(po => po.Created).Select(po => (PaymentStatusEnum)po.Status).FirstOrDefault()
             }).Where(h => h.UserId == userId);
 
         if (orderBy.OrderDirection == OrderDirectionEnum.Asc) query.OrderBy(orderByExpression);

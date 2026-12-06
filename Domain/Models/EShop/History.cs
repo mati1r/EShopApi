@@ -22,4 +22,5 @@ public class History(
     public virtual User? User { get; set; }
 
     public ICollection<ProductRefHistory> ProductRefHistories { get; private set; } = [];
+    public ICollection<PaymentOperation> PaymentOperations { get; private set; } = [];
 }

@@ -164,6 +164,8 @@ namespace ApiTemplate.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("HistoryId");
+
                     b.ToTable("PaymentOperations");
                 });
 
@@ -563,6 +565,17 @@ namespace ApiTemplate.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("Core.Models.EShop.PaymentOperation", b =>
+                {
+                    b.HasOne("Core.Models.EShop.History", "History")
+                        .WithMany("PaymentOperations")
+                        .HasForeignKey("HistoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("History");
+                });
+
             modelBuilder.Entity("Core.Models.EShop.Photos", b =>
                 {
                     b.HasOne("Core.Models.EShop.Product", "Product")
@@ -755,6 +768,8 @@ namespace ApiTemplate.Migrations
 
             modelBuilder.Entity("Core.Models.EShop.History", b =>
                 {
+                    b.Navigation("PaymentOperations");
+
                     b.Navigation("ProductRefHistories");
                 });
 
