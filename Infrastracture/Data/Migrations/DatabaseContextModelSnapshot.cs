@@ -144,6 +144,9 @@ namespace ApiTemplate.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime>("Created")
+                        .HasColumnType("datetime(6)");
+
                     b.Property<string>("ExternalOperationId")
                         .HasColumnType("longtext");
 
@@ -152,6 +155,9 @@ namespace ApiTemplate.Migrations
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("Updated")
+                        .HasColumnType("datetime(6)");
 
                     b.Property<double>("Value")
                         .HasColumnType("double");

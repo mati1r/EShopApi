@@ -7,4 +7,12 @@ public class PaymentOperation(int status, double value, int historyId, string? e
     public int Status { get; private set; } = status;
     public double Value { get; private set; } = value;
     public int HistoryId { get; private set; } = historyId;
+    public DateTime Created {  get; private set; } = DateTime.UtcNow;
+    public DateTime? Updated { get; private set; } = null;
+
+    public void UpdateStatus(int status)
+    {
+        Status  = status;
+        Updated = DateTime.UtcNow;
+    }
 }

@@ -1,6 +1,7 @@
 ﻿using System.Net.Http;
 using System.Text;
 using System.Text.Json;
+using Core.Enums.Payment.Moc;
 using Core.IServices.Infrastructure.ExternalApi.Payment;
 using Microsoft.Extensions.Logging;
 
@@ -12,7 +13,7 @@ public class PaymentMocApi(HttpClient client, ILogger<PaymentMocApi> logger) : I
     private readonly ILogger<PaymentMocApi> _logger = logger;
 
     //** Its just a moc service normaly it would also had some sort of encryption but for demonstation purposes I wanted to make it as simple as it is**
-    public async Task SendRequest(string email, int paymentId, double value, int status)
+    public async Task SendRequest(string email, int paymentId, double value, PaymentMocStatusEnum status)
     {
         using StringContent jsonContent = new(
         JsonSerializer.Serialize(new

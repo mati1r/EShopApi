@@ -3,14 +3,15 @@ using Core.DTO.Anonymus.Request.Order;
 using Core.Enums.Payment;
 using Core.Exceptions;
 using Core.IServices.Anonymus;
+using Core.IServices.Anonymus.Payment;
 using Core.Models.EShop;
 using Core.Specifications.Core;
 
 namespace Core.Services.Anonymus;
 
-public class OrderService(IPaymentService paymentService, IRepository<ProductPrice> productPriceRepository, IRepository<History> historyRepository) : IOrderService
+public class OrderService(IPaymentCommonService paymentService, IRepository<ProductPrice> productPriceRepository, IRepository<History> historyRepository) : IOrderService
 {
-    private readonly IPaymentService _paymentService = paymentService;
+    private readonly IPaymentCommonService _paymentService = paymentService;
     private readonly IRepository<ProductPrice> _productPriceRepository = productPriceRepository;
     private readonly IRepository<History> _historyRepository = historyRepository;
     public async Task OrderProducts(string email, int addressId, List<OrderAddProduct> products, PaymentMethodsEnum paymentType, int? historyId = null, string? anonymusUserAccessKey = null, int? userId = null)
