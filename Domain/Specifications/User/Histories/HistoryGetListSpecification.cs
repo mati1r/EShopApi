@@ -14,7 +14,7 @@ public class HistoryGetListSpecification : Specification<History, HistoryGetList
     {
         Expression<Func<History, object?>> orderByExpression = orderBy.OrderByName switch
         {
-            "created" => h => h.CreatedAt,
+            "created" => h => h.Created,
             "sumPrice" => h => h.SumPrice,
             "payment" => h => h.PaymentType.Name,
             _ => h => h.Id
@@ -24,7 +24,7 @@ public class HistoryGetListSpecification : Specification<History, HistoryGetList
             .Select(h => new HistoryGetListSpecificationType
             {
                 HistoryId = h.Id,
-                CreatedAt = h.CreatedAt,
+                CreatedAt = h.Created,
                 SumPrice = h.SumPrice,
                 PaymentTypeName = h.PaymentType.Name,
                 ProductNames = h.ProductRefHistories.Select(prh => prh.Product.Name).ToList(),

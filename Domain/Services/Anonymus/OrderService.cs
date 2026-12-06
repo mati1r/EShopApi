@@ -9,12 +9,33 @@ using Core.Specifications.Core;
 
 namespace Core.Services.Anonymus;
 
-public class OrderService(IPaymentCommonService paymentService, IRepository<ProductPrice> productPriceRepository, IRepository<History> historyRepository) : IOrderService
+public class OrderService(
+    IPaymentCommonService paymentService, 
+    IRepository<ProductPrice> productPriceRepository, 
+    IRepository<History> historyRepository, 
+    IRepository<Address> addressRepository
+) : IOrderService
 {
     private readonly IPaymentCommonService _paymentService = paymentService;
     private readonly IRepository<ProductPrice> _productPriceRepository = productPriceRepository;
     private readonly IRepository<History> _historyRepository = historyRepository;
-    public async Task OrderProducts(string email, int addressId, List<OrderAddProduct> products, PaymentMethodsEnum paymentType, int? historyId = null, string? anonymusUserAccessKey = null, int? userId = null)
+    private readonly IRepository<Address> _addressRepository = addressRepository;
+    public async Task OrderProducts(
+        string email, 
+        int? addressId,
+        string? city,
+        string? street,
+        int? houseNumber,
+        string? postalCode,
+        string? phoneNumber,
+        string? phonePrefix,
+        int? apartmentNumber, 
+        List<OrderAddProduct> products, 
+        PaymentMethodsEnum paymentType, 
+        int? historyId = null, 
+        string? anonymusUserAccessKey = null, 
+        int? userId = null
+    )
     {
         var productIds = products.Select(p => p.Id);
         var now = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -34,18 +55,27 @@ public class OrderService(IPaymentCommonService paymentService, IRepository<Prod
         var productPriceById = productPrices.ToDictionary(p => p.ProductId, p => p.Value);
         var productsSumValue = products.Sum(p => productPriceById[p.Id] * p.Quantity);
 
-        var history = await GetHistory(historyId, anonymusUserAccessKey, addressId, productsSumValue, paymentType, userId);
+        var address = await GetAddress(addressId, city, street, houseNumber, postalCode, phoneNumber, phonePrefix, apartmentNumber);
+        var history = await GetHistory(historyId, anonymusUserAccessKey, address.Id, email, productsSumValue, paymentType, userId);
 
         await _paymentService.Pay(email, productsSumValue, history.Id, paymentType);
     }
 
-    private async Task<History> GetHistory(int? historyId, string? anonymusUserAccessKey, int addressId, double productsSumValue, PaymentMethodsEnum paymentType, int? userId = null)
+    private async Task<History> GetHistory(
+        int? historyId, 
+        string? anonymusUserAccessKey, 
+        int addressId, 
+        string email, 
+        double productsSumValue, 
+        PaymentMethodsEnum paymentType, 
+        int? userId = null
+    )
     {
         History history;
 
         if (historyId == null)
         {
-            history = new History((int)paymentType, productsSumValue, addressId, GenerateToken(), userId: userId);
+            history = new History((int)paymentType, productsSumValue, addressId, email, GenerateToken(), userId: userId);
             await _historyRepository.AddAsync(history);
             return history;
         }
@@ -54,7 +84,50 @@ public class OrderService(IPaymentCommonService paymentService, IRepository<Prod
         return await _historyRepository.FirstOrDefaultAsync(historySpec) ?? throw new BadRequestException("Invalid history provided");
     }
 
-    public static string GenerateToken(int byteLength = 32)
+    public async Task<Address> GetAddress(
+        int? addressId, 
+        string? city,
+        string? street, 
+        int? houseNumber, 
+        string? postalCode, 
+        string? phoneNumber, 
+        string? phonePrefix, 
+        int? apartmentNumber
+    )
+    {
+        if (addressId != null)
+        {
+            var addressSpec = new UniversalSpecification<Address>(a => a.Id == addressId);
+            var address = await _addressRepository.FirstOrDefaultAsync(addressSpec);
+            return address ?? throw new BadRequestException("Invalid address provided");
+        }
+
+        var addressUnknowSpec = new UniversalSpecification<Address>(a => 
+            a.City == city && 
+            a.Street == street && 
+            a.HouseNumber == houseNumber && 
+            a.PostalCode == postalCode && 
+            a.ApartmentNumber == apartmentNumber &&
+            a.PhoneNumber == phoneNumber &&
+            a.PhonePrefix == phonePrefix
+        );
+
+        if(city == null || street == null || houseNumber == null || postalCode == null || phoneNumber == null || phonePrefix == null)
+        {
+            throw new BadRequestException("Address details are incomplete");
+        }
+
+        var addressUnknow = await _addressRepository.FirstOrDefaultAsync(addressUnknowSpec);
+
+        if (addressUnknow == null)
+        {
+            return new Address(city, street, (int)houseNumber, postalCode, phoneNumber, phonePrefix, apartmentNumber);
+        }
+
+        return addressUnknow;
+    }
+
+    private static string GenerateToken(int byteLength = 32)
     {
         byte[] bytes = RandomNumberGenerator.GetBytes(byteLength);
         return Base64UrlEncode(bytes);

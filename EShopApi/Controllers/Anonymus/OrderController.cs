@@ -12,6 +12,20 @@ public class OrderController(IOrderService orderService) : AnonymusController
     [Route("Order")]
     public async Task Order([FromBody] OrderAdd request)
     {
-        await _orderService.OrderProducts(request.Email, request.AddressId, request.Products, request.PaymentMethod, request.HistoryId, request.AnonymusUserAccessKey);
+        await _orderService.OrderProducts(
+            email: request.Email, 
+            addressId: request.AddressId, 
+            city: request.City,
+            street: request.Street,
+            houseNumber: request.HouseNumber,
+            apartmentNumber: request.ApartmentNumber,
+            postalCode: request.PostalCode,
+            phonePrefix: request.PhonePrefix,
+            phoneNumber: request.PhoneNumber,
+            products: request.Products, 
+            paymentType: request.PaymentMethod, 
+            historyId: request.HistoryId, 
+            anonymusUserAccessKey: request.AnonymusUserAccessKey
+        );
     }
 }
