@@ -121,7 +121,9 @@ public class OrderService(
 
         if (addressUnknow == null)
         {
-            return new Address(city, street, (int)houseNumber, postalCode, phoneNumber, phonePrefix, apartmentNumber);
+            var address = new Address(city, street, (int)houseNumber, postalCode, phoneNumber, phonePrefix, apartmentNumber);
+            await _addressRepository.AddAsync(address);
+            return address;
         }
 
         return addressUnknow;
