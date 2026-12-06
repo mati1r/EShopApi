@@ -43,6 +43,7 @@ public static class DependencyInjection
         services.AddScoped<IProductService, ProductService>();
         services.AddScoped<IPaymentCommonService, PaymentCommonService>();
         services.AddScoped<IOrderService, OrderService>();
+        services.AddScoped<IPaymentMocProcessService, PaymentMocProcessService>();
 
         return services;
     }
